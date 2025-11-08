@@ -1,0 +1,522 @@
+import React, { useState } from 'react';
+import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { TrendingUp, Package, AlertTriangle, CheckCircle, Clock, Users } from 'lucide-react';
+
+const SolarProductionDashboard = () => {
+  const [activeTab, setActiveTab] = useState('overview');
+
+  // Production Data
+  const productionData = [
+    { rating: '5KW 1PHASE', dismantle: 14, assembly: 17, testing: 16, completed: 6, pending: 7 },
+    { rating: '5KW 3PHASE', dismantle: 3, assembly: 1, testing: 1, completed: 7, pending: 0 },
+    { rating: '6KW 1PHASE', dismantle: 1, assembly: 3, testing: 3, completed: 2, pending: 0 },
+    { rating: '8KW 3PHASE', dismantle: 0, assembly: 0, testing: 0, completed: 3, pending: 0 },
+    { rating: '10KW 3PHASE', dismantle: 0, assembly: 7, testing: 6, completed: 3, pending: 0 },
+    { rating: '15KW 3PHASE', dismantle: 0, assembly: 3, testing: 3, completed: 1, pending: 0 }
+  ];
+
+  // Complaints Data
+  const complaintsData = {
+    peda: {
+      opening: 52,
+      received: 9,
+      pending: 45,
+      replaced: 16,
+      avgDays: 43
+    },
+    private: {
+      opening: 1,
+      received: 8,
+      pending: 2,
+      replaced: 8,
+      avgDays: 11
+    }
+  };
+
+  // Dispatch Data
+  const dispatchData = [
+    { party: 'VARUN', qty: 7 },
+    { party: 'KHEMRAJ', qty: 11 },
+    { party: 'Private Customers', qty: 8 }
+  ];
+
+  // Faulty Return Data
+  const faultyReturnData = [
+    { name: 'Replaced', value: 78 + 13 },
+    { name: 'Pending', value: 78 }
+  ];
+
+  const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#ec4899'];
+
+  const StatCard = ({ icon: Icon, title, value, subtitle, color }) => (
+    <div className="bg-white rounded-lg shadow-md p-6 border-l-4" style={{ borderLeftColor: color }}>
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-gray-500 text-sm font-medium">{title}</p>
+          <p className="text-3xl font-bold mt-2" style={{ color }}>{value}</p>
+          {subtitle && <p className="text-gray-400 text-xs mt-1">{subtitle}</p>}
+        </div>
+        <Icon size={40} style={{ color }} className="opacity-80" />
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg shadow-lg p-8 mb-6 text-white">
+          <h1 className="text-4xl font-bold mb-2">Solar Inverter Production Dashboard</h1>
+          <p className="text-blue-100">October 2025 Performance Report</p>
+        </div>
+
+        {/* Tabs */}
+        <div className="bg-white rounded-lg shadow-md mb-6 p-1 flex gap-2">
+          {['overview', 'production', 'complaints', 'dispatch'].map(tab => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`flex-1 py-3 px-4 rounded-md font-medium transition-all ${
+                activeTab === tab
+                  ? 'bg-blue-600 text-white shadow-md'
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        {/* Overview Tab */}
+        {activeTab === 'overview' && (
+          <div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+              <StatCard
+                icon={Package}
+                title="Total Production"
+                value="31"
+                subtitle="Sets assembled in Oct"
+                color="#3b82f6"
+              />
+              <StatCard
+                icon={CheckCircle}
+                title="Final Testing"
+                value="29"
+                subtitle="22 pending PCB"
+                color="#10b981"
+              />
+              <StatCard
+                icon={TrendingUp}
+                title="Dispatched"
+                value="26"
+                subtitle="PEDA: 18 | Private: 8"
+                color="#8b5cf6"
+              />
+              <StatCard
+                icon={AlertTriangle}
+                title="Complaints"
+                value="47"
+                subtitle="43 days avg (PEDA)"
+                color="#ef4444"
+              />
+            </div>
+
+            {/* Charts Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-800">Production by Rating</h3>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={productionData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="rating" angle={-45} textAnchor="end" height={80} />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="testing" fill="#3b82f6" name="Final Testing" />
+                    <Bar dataKey="completed" fill="#10b981" name="Completed" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-800">Dispatch Distribution</h3>
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={dispatchData}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ party, qty }) => `${party}: ${qty}`}
+                      outerRadius={100}
+                      fill="#8884d8"
+                      dataKey="qty"
+                    >
+                      {dispatchData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Complaints Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-800">PEDA Complaints</h3>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-3 bg-red-50 rounded">
+                    <span className="font-medium">Pending</span>
+                    <span className="text-2xl font-bold text-red-600">45</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-green-50 rounded">
+                    <span className="font-medium">Replaced</span>
+                    <span className="text-2xl font-bold text-green-600">16</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-blue-50 rounded">
+                    <span className="font-medium">Avg Resolution Time</span>
+                    <span className="text-2xl font-bold text-blue-600">43 days</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-800">Private Complaints</h3>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-3 bg-red-50 rounded">
+                    <span className="font-medium">Pending</span>
+                    <span className="text-2xl font-bold text-red-600">2</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-green-50 rounded">
+                    <span className="font-medium">Replaced</span>
+                    <span className="text-2xl font-bold text-green-600">8</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-blue-50 rounded">
+                    <span className="font-medium">Avg Resolution Time</span>
+                    <span className="text-2xl font-bold text-blue-600">11 days</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Production Tab */}
+        {activeTab === 'production' && (
+          <div>
+            <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+              <h3 className="text-xl font-semibold mb-4 text-gray-800">Production Pipeline</h3>
+              <ResponsiveContainer width="100%" height={400}>
+                <BarChart data={productionData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="rating" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="dismantle" fill="#f59e0b" name="Dismantle" />
+                  <Bar dataKey="assembly" fill="#3b82f6" name="Assembly" />
+                  <Bar dataKey="testing" fill="#8b5cf6" name="Testing" />
+                  <Bar dataKey="completed" fill="#10b981" name="Completed" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-md overflow-hidden">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dismantle</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assembly</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Testing</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pending</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {productionData.map((item, index) => (
+                    <tr key={index} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{item.rating}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">{item.dismantle}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">{item.assembly}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">{item.testing}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-green-600 font-medium">{item.completed}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-red-600 font-medium">{item.pending}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Complaints Tab */}
+        {activeTab === 'complaints' && (
+          <div className="space-y-6">
+            {/* PEDA Complaints Section */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">PEDA Complaints (5KW 1PHASE, 3PHASE)</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                <div className="p-4 bg-blue-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Opening (Oct Start)</p>
+                  <p className="text-3xl font-bold text-blue-600">52</p>
+                  <p className="text-xs text-gray-500">25-06-2025 to 30-09-2025</p>
+                </div>
+                <div className="p-4 bg-green-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Received in Oct</p>
+                  <p className="text-3xl font-bold text-green-600">9</p>
+                  <p className="text-xs text-gray-500">01-10-2025 to 31-10-2025</p>
+                </div>
+                <div className="p-4 bg-purple-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Replaced in Oct</p>
+                  <p className="text-3xl font-bold text-purple-600">16</p>
+                  <p className="text-xs text-gray-500">12 Done, 4 Done</p>
+                </div>
+                <div className="p-4 bg-red-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Closing (Oct End)</p>
+                  <p className="text-3xl font-bold text-red-600">45</p>
+                  <p className="text-xs text-gray-500">Avg: 43 days</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Private Complaints Section */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">Private Complaints</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                <div className="p-4 bg-blue-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Opening (Oct Start)</p>
+                  <p className="text-3xl font-bold text-blue-600">1</p>
+                  <p className="text-xs text-gray-500">29-09-2025</p>
+                </div>
+                <div className="p-4 bg-green-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Received in Oct</p>
+                  <p className="text-3xl font-bold text-green-600">8</p>
+                  <p className="text-xs text-gray-500">01-10-2025 to 31-10-2025</p>
+                </div>
+                <div className="p-4 bg-purple-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Replaced in Oct</p>
+                  <p className="text-3xl font-bold text-purple-600">8</p>
+                  <p className="text-xs text-gray-500">2 Done, 6 Done</p>
+                </div>
+                <div className="p-4 bg-red-50 rounded-lg text-center">
+                  <p className="text-sm text-gray-600 mb-1">Closing (Oct End)</p>
+                  <p className="text-3xl font-bold text-red-600">2</p>
+                  <p className="text-xs text-gray-500">Avg: 11 days</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Faulty Inverter Return Section */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">Faulty Inverter Return Status</h3>
+              
+              {/* Private Return */}
+              <div className="mb-6">
+                <div className="flex justify-between items-center mb-3">
+                  <h4 className="font-medium text-gray-700 text-lg">Private Customers</h4>
+                  <span className="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-semibold">
+                    Return Ratio: 6.25%
+                  </span>
+                </div>
+                <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-700">10KW 3PHASE - Faulty against replacement</span>
+                    <span className="text-xl font-bold text-orange-600">1 unit</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Date: 30-10-2025</p>
+                </div>
+              </div>
+
+              {/* PEDA Pending Not Returned */}
+              <div>
+                <div className="flex justify-between items-center mb-3">
+                  <h4 className="font-medium text-gray-700 text-lg">PEDA - Pending Inverters Not Returned But Replaced</h4>
+                  <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-semibold">
+                    Return Ratio: 93.33%
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600 mb-3">From VARUN (11-10-2025)</p>
+                    <div className="space-y-2">
+                      <div className="flex justify-between p-3 bg-red-50 border border-red-200 rounded">
+                        <span className="text-gray-700">5KW 1PHASE</span>
+                        <span className="font-bold text-red-600">7</span>
+                      </div>
+                      <div className="flex justify-between p-3 bg-red-50 border border-red-200 rounded">
+                        <span className="text-gray-700">5KW 3PHASE</span>
+                        <span className="font-bold text-red-600">1</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <p className="text-sm font-medium text-gray-600 mb-3">From KHEMRAJ</p>
+                    <div className="space-y-2">
+                      <div className="flex justify-between p-3 bg-red-50 border border-red-200 rounded">
+                        <span className="text-gray-700">5KW 1PHASE (10-10-2025)</span>
+                        <span className="font-bold text-red-600">4</span>
+                      </div>
+                      <div className="flex justify-between p-3 bg-red-50 border border-red-200 rounded">
+                        <span className="text-gray-700">5KW 3PHASE (18-10-2025)</span>
+                        <span className="font-bold text-red-600">1</span>
+                      </div>
+                      <div className="flex justify-between p-3 bg-red-50 border border-red-200 rounded">
+                        <span className="text-gray-700">5KW 1PHASE (25-10-2025)</span>
+                        <span className="font-bold text-red-600">1</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium text-gray-700">Total PEDA Pending Not Returned</span>
+                    <span className="text-2xl font-bold text-red-600">14 units</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Period: 10-10-2025 to 25-10-2025</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Private Pending Inverters Not Returned */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">Private - Pending Inverters Not Returned But Replaced</h3>
+              <p className="text-sm text-gray-600 mb-3">Period: 28-03-2023 to 28-10-2025</p>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">3KW 1PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">5</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">5KW 1PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">31</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">5KW 3PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">6KW 1PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">10</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">6.6KW 3PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">2</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">8KW 3PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">10</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">10KW 3PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">13</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">12KW 3PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">1</p>
+                </div>
+                <div className="p-3 bg-gray-50 border border-gray-200 rounded text-center">
+                  <p className="text-xs text-gray-600">15KW 3PHASE</p>
+                  <p className="text-2xl font-bold text-gray-800">8</p>
+                </div>
+              </div>
+              <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium text-gray-700">Total Private Pending Not Returned</span>
+                  <span className="text-2xl font-bold text-blue-600">78 units</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Dispatch Tab */}
+        {activeTab === 'dispatch' && (
+          <div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              <StatCard
+                icon={Package}
+                title="PEDA Dispatch"
+                value="18"
+                subtitle="VARUN: 7 | KHEMRAJ: 11"
+                color="#3b82f6"
+              />
+              <StatCard
+                icon={Users}
+                title="Private Dispatch"
+                value="8"
+                subtitle="Individual customers"
+                color="#8b5cf6"
+              />
+              <StatCard
+                icon={TrendingUp}
+                title="Total Dispatched"
+                value="26"
+                subtitle="October 2025"
+                color="#10b981"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-800">PEDA Site Engineers</h3>
+                <div className="space-y-3">
+                  <div className="p-4 border border-gray-200 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-medium text-lg">VARUN</span>
+                      <span className="text-2xl font-bold text-blue-600">7</span>
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      <p>5KW 1PHASE: 6 units</p>
+                      <p>5KW 3PHASE: 1 unit</p>
+                      <p>Date: 11-10-2025</p>
+                    </div>
+                  </div>
+                  <div className="p-4 border border-gray-200 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-medium text-lg">KHEMRAJ</span>
+                      <span className="text-2xl font-bold text-blue-600">11</span>
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      <p>5KW 1PHASE: 9 units</p>
+                      <p>5KW 3PHASE: 2 units</p>
+                      <p>Dates: 07-10 to 10-10-2025</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-800">Private Customers</h3>
+                <div className="space-y-2">
+                  {[
+                    { name: 'GOVINDER SINGH', rating: '5KW 1PHASE', date: '09-10-2025' },
+                    { name: 'SAVITA TEXTILE', rating: '15KW 3PHASE', date: '09-10-2025' },
+                    { name: 'SEVEN MILLION', rating: '10KW 3PHASE', date: '25-10-2025' },
+                    { name: 'MITTAL SOLAR (2)', rating: '5KW/6KW 1PHASE', date: '28-10-2025' },
+                    { name: 'SAVITA TEXTILE', rating: '15KW 3PHASE', date: '28-10-2025' },
+                    { name: 'LOKESH YADAV', rating: '5KW 1PHASE', date: '28-10-2025' },
+                    { name: 'MAA JANANI SOLAR', rating: '5KW 1PHASE', date: '28-10-2025' }
+                  ].map((customer, index) => (
+                    <div key={index} className="p-3 bg-gray-50 rounded flex justify-between items-center">
+                      <div>
+                        <p className="font-medium text-gray-800">{customer.name}</p>
+                        <p className="text-sm text-gray-600">{customer.rating}</p>
+                      </div>
+                      <p className="text-sm text-gray-500">{customer.date}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default SolarProductionDashboard;
